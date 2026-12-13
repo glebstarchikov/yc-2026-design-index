@@ -1,0 +1,1306 @@
+{
+ "coverage": {
+  "total": 423,
+  "W26": 197,
+  "S26": 226,
+  "with_url": 422,
+  "status": {
+   "ok": 409,
+   "failed": 13,
+   "no_url": 1
+  },
+  "captured": 409,
+  "captured_by_batch": {
+   "W26": 190,
+   "S26": 219
+  },
+  "minimal_pages": 29,
+  "fullpage_clipped": 21,
+  "fullpage_failed": 0,
+  "single_viewport": 41
+ },
+ "failures": [
+  [
+   "baseframe",
+   "https://baseframe.co",
+   "HTTP 404 error page (\"Site Not Found\")"
+  ],
+  [
+   "kyten-technologies",
+   "https://kytentech.com",
+   "HTTP 402 error page (\"This deployment is temporarily paused\")"
+  ],
+  [
+   "moritz",
+   "http://moritzlegal.com/",
+   "browser error page (\"This page isn’t working\"); curl recheck HTTP 000"
+  ],
+  [
+   "opalite-health",
+   "http://opalitehealth.com/",
+   "browser error page (\"This page isn’t working\"); curl recheck HTTP 000"
+  ],
+  [
+   "usereframe",
+   "http://usereframe.ai",
+   "browser error page (\"This page isn’t working\"); curl recheck HTTP 000"
+  ],
+  [
+   "valence",
+   "https://valence.trade",
+   "browser error page (\"This site can’t be reached\"); curl recheck HTTP 000"
+  ],
+  [
+   "bizmark",
+   "https://bizmark.ai",
+   "login wall (Cloudflare Access sign-in page)"
+  ],
+  [
+   "coarena",
+   "http://coarena.ai",
+   "browser error page (\"This page isn’t working\"); curl recheck HTTP 000"
+  ],
+  [
+   "deepreach-inc",
+   "http://www.deepreach.ai",
+   "browser error page (\"This page isn’t working\"); curl recheck HTTP 000"
+  ],
+  [
+   "derya",
+   "http://usederya.com",
+   "browser error page (\"This page isn’t working\"); curl recheck HTTP 000"
+  ],
+  [
+   "isengard-industries-inc",
+   "http://isengardindustries.com/",
+   "browser error page (\"This page isn’t working\"); curl recheck HTTP 000"
+  ],
+  [
+   "lamb-labs",
+   "http://lamb-labs.com",
+   "browser error page (\"This page isn’t working\"); curl recheck HTTP 000"
+  ],
+  [
+   "noril1",
+   "http://norirobotics.com",
+   "browser error page (\"This page isn’t working\"); curl recheck HTTP 000"
+  ]
+ ],
+ "theme": [
+  [
+   "light",
+   249,
+   60.9
+  ],
+  [
+   "dark",
+   160,
+   39.1
+  ]
+ ],
+ "theme_by_batch": {
+  "W26": [
+   [
+    "light",
+    124,
+    65.3
+   ],
+   [
+    "dark",
+    66,
+    34.7
+   ]
+  ],
+  "S26": [
+   [
+    "light",
+    125,
+    57.1
+   ],
+   [
+    "dark",
+    94,
+    42.9
+   ]
+  ]
+ },
+ "head_fonts": [
+  [
+   "Inter",
+   51,
+   12.5
+  ],
+  [
+   "Geist",
+   37,
+   9.0
+  ],
+  [
+   "System/Helvetica/Arial stack",
+   29,
+   7.1
+  ],
+  [
+   "Instrument Serif",
+   12,
+   2.9
+  ],
+  [
+   "Newsreader",
+   9,
+   2.2
+  ],
+  [
+   "Space Grotesk",
+   8,
+   2.0
+  ],
+  [
+   "Fraunces",
+   8,
+   2.0
+  ],
+  [
+   "DM Sans",
+   7,
+   1.7
+  ],
+  [
+   "Manrope",
+   7,
+   1.7
+  ],
+  [
+   "Instrument Sans",
+   7,
+   1.7
+  ],
+  [
+   "Inter Tight",
+   6,
+   1.5
+  ],
+  [
+   "EB Garamond",
+   6,
+   1.5
+  ],
+  [
+   "Source Serif 4",
+   6,
+   1.5
+  ],
+  [
+   "Plus Jakarta Sans",
+   5,
+   1.2
+  ],
+  [
+   "Poppins",
+   5,
+   1.2
+  ],
+  [
+   "Bricolage Grotesque",
+   5,
+   1.2
+  ],
+  [
+   "Inter Display",
+   5,
+   1.2
+  ],
+  [
+   "Archivo",
+   4,
+   1.0
+  ],
+  [
+   "Schibsted Grotesk",
+   4,
+   1.0
+  ],
+  [
+   "Satoshi",
+   4,
+   1.0
+  ]
+ ],
+ "body_fonts": [
+  [
+   "Inter",
+   86,
+   21.0
+  ],
+  [
+   "System/Helvetica/Arial stack",
+   58,
+   14.2
+  ],
+  [
+   "Geist",
+   50,
+   12.2
+  ],
+  [
+   "DM Sans",
+   11,
+   2.7
+  ],
+  [
+   "Manrope",
+   10,
+   2.4
+  ],
+  [
+   "Plus Jakarta Sans",
+   9,
+   2.2
+  ],
+  [
+   "Times New Roman",
+   9,
+   2.2
+  ],
+  [
+   "Figtree",
+   8,
+   2.0
+  ],
+  [
+   "Instrument Sans",
+   8,
+   2.0
+  ],
+  [
+   "Hanken Grotesk",
+   7,
+   1.7
+  ],
+  [
+   "Inter Tight",
+   6,
+   1.5
+  ],
+  [
+   "Source Sans 3",
+   4,
+   1.0
+  ],
+  [
+   "Satoshi",
+   4,
+   1.0
+  ],
+  [
+   "General Sans",
+   3,
+   0.7
+  ],
+  [
+   "Aspekta",
+   3,
+   0.7
+  ],
+  [
+   "Rethink Sans",
+   3,
+   0.7
+  ],
+  [
+   "IBM Plex Sans",
+   3,
+   0.7
+  ],
+  [
+   "Schibsted Grotesk",
+   3,
+   0.7
+  ],
+  [
+   "Public Sans",
+   3,
+   0.7
+  ],
+  [
+   "Karla",
+   3,
+   0.7
+  ]
+ ],
+ "fonts_any": [
+  [
+   "Inter",
+   97,
+   23.7
+  ],
+  [
+   "System/Helvetica/Arial stack",
+   65,
+   15.9
+  ],
+  [
+   "Geist",
+   62,
+   15.2
+  ],
+  [
+   "DM Sans",
+   15,
+   3.7
+  ],
+  [
+   "Manrope",
+   14,
+   3.4
+  ],
+  [
+   "Instrument Serif",
+   12,
+   2.9
+  ],
+  [
+   "Newsreader",
+   11,
+   2.7
+  ],
+  [
+   "Plus Jakarta Sans",
+   10,
+   2.4
+  ],
+  [
+   "Instrument Sans",
+   10,
+   2.4
+  ],
+  [
+   "Times New Roman",
+   9,
+   2.2
+  ],
+  [
+   "Inter Tight",
+   9,
+   2.2
+  ],
+  [
+   "Figtree",
+   9,
+   2.2
+  ],
+  [
+   "Space Grotesk",
+   8,
+   2.0
+  ],
+  [
+   "Hanken Grotesk",
+   8,
+   2.0
+  ],
+  [
+   "Fraunces",
+   8,
+   2.0
+  ],
+  [
+   "EB Garamond",
+   6,
+   1.5
+  ],
+  [
+   "Source Serif 4",
+   6,
+   1.5
+  ],
+  [
+   "Bricolage Grotesque",
+   6,
+   1.5
+  ],
+  [
+   "Poppins",
+   5,
+   1.2
+  ],
+  [
+   "IBM Plex Sans",
+   5,
+   1.2
+  ],
+  [
+   "Satoshi",
+   5,
+   1.2
+  ],
+  [
+   "Inter Display",
+   5,
+   1.2
+  ],
+  [
+   "Aspekta",
+   4,
+   1.0
+  ],
+  [
+   "Archivo",
+   4,
+   1.0
+  ],
+  [
+   "Source Sans 3",
+   4,
+   1.0
+  ]
+ ],
+ "font_sources": {
+  "self": 230,
+  "google": 102,
+  "typekit": 1,
+  "fontshare": 3
+ },
+ "builder": [
+  [
+   "Next.js",
+   191,
+   46.7
+  ],
+  [
+   "other/custom",
+   79,
+   19.3
+  ],
+  [
+   "Vite SPA (React)",
+   45,
+   11.0
+  ],
+  [
+   "Astro",
+   37,
+   9.0
+  ],
+  [
+   "React (other)",
+   23,
+   5.6
+  ],
+  [
+   "Framer",
+   18,
+   4.4
+  ],
+  [
+   "Webflow",
+   7,
+   1.7
+  ],
+  [
+   "SvelteKit",
+   4,
+   1.0
+  ],
+  [
+   "WordPress",
+   3,
+   0.7
+  ],
+  [
+   "Wix",
+   2,
+   0.5
+  ]
+ ],
+ "builder_by_batch": {
+  "W26": [
+   [
+    "Next.js",
+    93,
+    48.9
+   ],
+   [
+    "other/custom",
+    30,
+    15.8
+   ],
+   [
+    "Vite SPA (React)",
+    26,
+    13.7
+   ],
+   [
+    "Astro",
+    15,
+    7.9
+   ],
+   [
+    "React (other)",
+    9,
+    4.7
+   ],
+   [
+    "Framer",
+    9,
+    4.7
+   ],
+   [
+    "Webflow",
+    4,
+    2.1
+   ],
+   [
+    "SvelteKit",
+    2,
+    1.1
+   ],
+   [
+    "Wix",
+    1,
+    0.5
+   ],
+   [
+    "WordPress",
+    1,
+    0.5
+   ]
+  ],
+  "S26": [
+   [
+    "Next.js",
+    98,
+    44.7
+   ],
+   [
+    "other/custom",
+    49,
+    22.4
+   ],
+   [
+    "Astro",
+    22,
+    10.0
+   ],
+   [
+    "Vite SPA (React)",
+    19,
+    8.7
+   ],
+   [
+    "React (other)",
+    14,
+    6.4
+   ],
+   [
+    "Framer",
+    9,
+    4.1
+   ],
+   [
+    "Webflow",
+    3,
+    1.4
+   ],
+   [
+    "WordPress",
+    2,
+    0.9
+   ],
+   [
+    "SvelteKit",
+    2,
+    0.9
+   ],
+   [
+    "Wix",
+    1,
+    0.5
+   ]
+  ]
+ },
+ "libs": {
+  "tailwind": [
+   169,
+   41.3
+  ],
+  "radix": [
+   23,
+   5.6
+  ],
+  "gsap": [
+   33,
+   8.1
+  ],
+  "framerMotion": [
+   82,
+   20.0
+  ],
+  "webgl3d": [
+   48,
+   11.7
+  ],
+  "lottie": [
+   28,
+   6.8
+  ],
+  "lenis": [
+   52,
+   12.7
+  ]
+ },
+ "hero_visual": [
+  [
+   "none",
+   119,
+   29.1
+  ],
+  [
+   "canvas (WebGL/animated)",
+   106,
+   25.9
+  ],
+  [
+   "video",
+   76,
+   18.6
+  ],
+  [
+   "image",
+   61,
+   14.9
+  ],
+  [
+   "background_image",
+   41,
+   10.0
+  ],
+  [
+   "embed",
+   6,
+   1.5
+  ]
+ ],
+ "hero_align": [
+  [
+   "start",
+   238,
+   58.2
+  ],
+  [
+   "center",
+   144,
+   35.2
+  ],
+  [
+   "left",
+   27,
+   6.6
+  ]
+ ],
+ "hero_words": {
+  "median": 6.0,
+  "p25": 4.0,
+  "p75": 8.0,
+  "le8": 84.1,
+  "le12": 94.4
+ },
+ "hero_size": {
+  "median": 64.0,
+  "p25": 50.0,
+  "p75": 76.0,
+  "ge56": 68.5
+ },
+ "hero_weight": [
+  [
+   "400",
+   155,
+   37.9
+  ],
+  [
+   "500",
+   89,
+   21.8
+  ],
+  [
+   "600",
+   56,
+   13.7
+  ],
+  [
+   "700",
+   47,
+   11.5
+  ],
+  [
+   "300",
+   20,
+   4.9
+  ],
+  [
+   "800",
+   15,
+   3.7
+  ],
+  [
+   "550",
+   4,
+   1.0
+  ],
+  [
+   "450",
+   3,
+   0.7
+  ],
+  [
+   "200",
+   3,
+   0.7
+  ],
+  [
+   "650",
+   2,
+   0.5
+  ],
+  [
+   "900",
+   2,
+   0.5
+  ],
+  [
+   "520",
+   2,
+   0.5
+  ],
+  [
+   "540",
+   2,
+   0.5
+  ],
+  [
+   "330",
+   1,
+   0.2
+  ],
+  [
+   "560",
+   1,
+   0.2
+  ]
+ ],
+ "tight_tracking": [
+  317,
+  77.5
+ ],
+ "nav": {
+  "median": 5,
+  "buckets": {
+   "3-5": 133,
+   "6-8": 135,
+   "0-2": 115,
+   "9+": 26
+  }
+ },
+ "uppercase_cta": [
+  42,
+  10.3
+ ],
+ "hero_uppercase": [
+  22,
+  5.4
+ ],
+ "pricing_nav": [
+  61,
+  14.9
+ ],
+ "yc": [
+  294,
+  71.9
+ ],
+ "yc_first_view": [
+  212,
+  51.8
+ ],
+ "logo_strip": [
+  182,
+  44.5
+ ],
+ "social_proof_text": [
+  298,
+  72.9
+ ],
+ "demo_language": [
+  180,
+  44.0
+ ],
+ "waitlist_language": [
+  23,
+  5.6
+ ],
+ "hero_email_input": [
+  32,
+  7.8
+ ],
+ "cta_type": [
+  [
+   "Demo / talk to sales",
+   150,
+   36.7
+  ],
+  [
+   "Other",
+   78,
+   19.1
+  ],
+  [
+   "No CTA detected",
+   73,
+   17.8
+  ],
+  [
+   "Self-serve (get started / try)",
+   61,
+   14.9
+  ],
+  [
+   "Learn / explore",
+   19,
+   4.6
+  ],
+  [
+   "Waitlist / request access",
+   17,
+   4.2
+  ],
+  [
+   "Download / buy",
+   11,
+   2.7
+  ]
+ ],
+ "cta_text_top": [
+  [
+   "book a demo",
+   52
+  ],
+  [
+   "get started",
+   11
+  ],
+  [
+   "book a call",
+   10
+  ],
+  [
+   "get in touch",
+   10
+  ],
+  [
+   "start free",
+   6
+  ],
+  [
+   "request a demo",
+   6
+  ],
+  [
+   "talk to us",
+   5
+  ],
+  [
+   "join the waitlist",
+   5
+  ],
+  [
+   "sign up",
+   5
+  ],
+  [
+   "learn more",
+   4
+  ],
+  [
+   "book a demo ↗",
+   3
+  ],
+  [
+   "get a quote",
+   3
+  ],
+  [
+   "request access",
+   3
+  ],
+  [
+   "book a call →",
+   3
+  ],
+  [
+   "book a demo →",
+   3
+  ],
+  [
+   "get started →",
+   3
+  ],
+  [
+   "contact",
+   3
+  ],
+  [
+   "get a demo",
+   3
+  ],
+  [
+   "about",
+   3
+  ],
+  [
+   "get access",
+   2
+  ],
+  [
+   "contact us",
+   2
+  ],
+  [
+   "book a demo (opens in a new tab)",
+   2
+  ],
+  [
+   "preorder now",
+   2
+  ],
+  [
+   "partner with us",
+   2
+  ],
+  [
+   "schedule demo",
+   2
+  ]
+ ],
+ "header_cta_top": [
+  [
+   "book a demo",
+   52
+  ],
+  [
+   "get started",
+   21
+  ],
+  [
+   "book a call",
+   9
+  ],
+  [
+   "sign up",
+   9
+  ],
+  [
+   "get in touch",
+   7
+  ],
+  [
+   "talk to us",
+   6
+  ],
+  [
+   "get a demo",
+   5
+  ],
+  [
+   "about",
+   4
+  ],
+  [
+   "start free",
+   3
+  ],
+  [
+   "request a demo",
+   3
+  ],
+  [
+   "request access",
+   3
+  ],
+  [
+   "contact",
+   3
+  ],
+  [
+   "start for free",
+   3
+  ],
+  [
+   "book demo",
+   2
+  ],
+  [
+   "book a demo (opens in a new tab)",
+   2
+  ]
+ ],
+ "cta_shape": [
+  [
+   "rounded",
+   120,
+   29.3
+  ],
+  [
+   "pill",
+   85,
+   20.8
+  ],
+  [
+   "slight",
+   66,
+   16.1
+  ],
+  [
+   "square",
+   65,
+   15.9
+  ]
+ ],
+ "cta_hue": [
+  [
+   "white",
+   80,
+   19.6
+  ],
+  [
+   "black",
+   70,
+   17.1
+  ],
+  [
+   "blue",
+   55,
+   13.4
+  ],
+  [
+   "green",
+   26,
+   6.4
+  ],
+  [
+   "orange",
+   23,
+   5.6
+  ],
+  [
+   "teal/cyan",
+   19,
+   4.6
+  ],
+  [
+   "yellow",
+   12,
+   2.9
+  ],
+  [
+   "outline",
+   11,
+   2.7
+  ],
+  [
+   "purple",
+   10,
+   2.4
+  ],
+  [
+   "red",
+   9,
+   2.2
+  ],
+  [
+   "gray",
+   5,
+   1.2
+  ],
+  [
+   "pink/red",
+   1,
+   0.2
+  ]
+ ],
+ "page_height": {
+  "median": 6019,
+  "gt8000": 29.6
+ },
+ "words_median": 522,
+ "top_nav_labels": [
+  [
+   "blog",
+   77
+  ],
+  [
+   "book a demo",
+   72
+  ],
+  [
+   "pricing",
+   58
+  ],
+  [
+   "log in",
+   55
+  ],
+  [
+   "product",
+   54
+  ],
+  [
+   "sign in",
+   54
+  ],
+  [
+   "about",
+   44
+  ],
+  [
+   "careers",
+   43
+  ],
+  [
+   "contact",
+   42
+  ],
+  [
+   "docs",
+   37
+  ],
+  [
+   "how it works",
+   35
+  ],
+  [
+   "resources",
+   34
+  ],
+  [
+   "research",
+   26
+  ],
+  [
+   "home",
+   26
+  ],
+  [
+   "platform",
+   25
+  ],
+  [
+   "get started",
+   25
+  ],
+  [
+   "company",
+   25
+  ],
+  [
+   "security",
+   22
+  ],
+  [
+   "solutions",
+   21
+  ],
+  [
+   "products",
+   20
+  ],
+  [
+   "team",
+   19
+  ],
+  [
+   "login",
+   15
+  ],
+  [
+   "faq",
+   15
+  ],
+  [
+   "customers",
+   14
+  ],
+  [
+   "use cases",
+   14
+  ]
+ ],
+ "hero_first_words": [
+  [
+   "the ai",
+   9
+  ],
+  [
+   "the first",
+   5
+  ],
+  [
+   "ai agents",
+   5
+  ],
+  [
+   "the ai-native",
+   4
+  ],
+  [
+   "the data",
+   3
+  ],
+  [
+   "ai that",
+   3
+  ],
+  [
+   "everything you",
+   2
+  ],
+  [
+   "ai teammates",
+   2
+  ],
+  [
+   "stop paying",
+   2
+  ],
+  [
+   "infrastructure for",
+   2
+  ],
+  [
+   "the frontier",
+   2
+  ],
+  [
+   "insurance for",
+   2
+  ],
+  [
+   "welcome to",
+   2
+  ],
+  [
+   "agents that",
+   2
+  ],
+  [
+   "our agents",
+   2
+  ]
+ ],
+ "hero_keywords": {
+  "AI": 23.7,
+  "agent(s)": 11.2,
+  "for <audience>": 30.3,
+  "the <X> for": 15.2,
+  "autonomous/automate": 4.9,
+  "faster/10x": 2.4
+ }
+}
