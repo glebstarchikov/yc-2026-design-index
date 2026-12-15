@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Design } from "@/lib/types";
+import { thumbSrc } from "@/lib/thumb";
 
 type F = { q: string; batch: string; theme: string; stack: string; font: string; visual: string; cta: string };
 const EMPTY: F = { q: "", batch: "all", theme: "all", stack: "all", font: "all", visual: "all", cta: "all" };
@@ -20,7 +21,7 @@ function Seg({ value, options, onChange }: { value: string; options: [string, st
   return (
     <span className="seg">
       {options.map(([v, l]) => (
-        <button key={v} className={value === v ? "on" : ""} onClick={() => onChange(v)}>{l}</button>
+        <button type="button" key={v} className={value === v ? "on" : ""} onClick={() => onChange(v)}>{l}</button>
       ))}
     </span>
   );
@@ -35,8 +36,28 @@ function countBy(list: string[]) {
 export default function Directory({ designs, onOpen }: { designs: Design[]; onOpen: (slug: string) => void }) {
   const [f, setF] = useState<F>(EMPTY);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [sheet, setSheet] = useState(false);
   useEffect(() => setSlot(document.getElementById("filter-slot")), []);
   const set = (k: keyof F) => (v: string) => setF((p) => ({ ...p, [k]: v }));
+
+  useEffect(() => {
+    if (!sheet) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSheet(false); };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [sheet]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 861px)");
+    const on = () => { if (mq.matches) setSheet(false); };
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
 
   const stackOpts = useMemo(() => {
     const builders = countBy(designs.map((d) => d.stack.builder));
@@ -64,13 +85,13 @@ export default function Directory({ designs, onOpen }: { designs: Design[]; onOp
   }, [designs, f]);
 
   const dirty = JSON.stringify(f) !== JSON.stringify(EMPTY);
+  const activeN = [f.batch, f.theme, f.stack, f.font, f.visual, f.cta].filter((v) => v !== "all").length;
 
-  const bar = (
-    <div className="filters">
-      <input type="search" placeholder="Search name, headline, font, tag" value={f.q} onChange={(e) => set("q")(e.target.value)} aria-label="Search" />
-      <span className="fl">Batch <Seg value={f.batch} onChange={set("batch")} options={[["all", "All"], ["W26", "W26"], ["S26", "S26"]]} /></span>
-      <span className="fl">Theme <Seg value={f.theme} onChange={set("theme")} options={[["all", "All"], ["light", "Light"], ["dark", "Dark"]]} /></span>
-      <span className="fl">Font <Seg value={f.font} onChange={set("font")} options={[["all", "All"], ["serif", "Serif"], ["sans", "Sans"]]} /></span>
+  const fields = (
+    <>
+      <span className="fl"><span className="fl-l">Batch</span> <Seg value={f.batch} onChange={set("batch")} options={[["all", "All"], ["W26", "W26"], ["S26", "S26"]]} /></span>
+      <span className="fl"><span className="fl-l">Theme</span> <Seg value={f.theme} onChange={set("theme")} options={[["all", "All"], ["light", "Light"], ["dark", "Dark"]]} /></span>
+      <span className="fl"><span className="fl-l">Font</span> <Seg value={f.font} onChange={set("font")} options={[["all", "All"], ["serif", "Serif"], ["sans", "Sans"]]} /></span>
       <select aria-label="Stack" className={f.stack !== "all" ? "on" : ""} value={f.stack} onChange={(e) => set("stack")(e.target.value)}>
         <option value="all">Stack: all</option>
         <optgroup label="Builder">{stackOpts.builders.map(([v, n]) => <option key={v} value={v}>{v} ({n})</option>)}</optgroup>
@@ -84,22 +105,64 @@ export default function Directory({ designs, onOpen }: { designs: Design[]; onOp
         <option value="all">CTA: all</option>
         {ctaOpts.map(([v, n]) => <option key={v} value={v}>{v} ({n})</option>)}
       </select>
-      {dirty && <button className="reset" onClick={() => setF(EMPTY)}>Reset</button>}
-      <span className="count"><b>{list.length}</b> of {designs.length}</span>
+    </>
+  );
+
+  const bar = (
+    <div className="filters">
+      <input type="search" placeholder="Search name, headline, font, tag" value={f.q} onChange={(e) => set("q")(e.target.value)} aria-label="Search" enterKeyHint="search" />
+      <button type="button" className={"filter-btn" + (activeN ? " on" : "")} aria-expanded={sheet} aria-controls="filters-sheet" onClick={() => setSheet(true)}>
+        Filters{activeN ? ` ${activeN}` : ""}
+      </button>
+      {!sheet && (
+        <div className="filter-row">
+          {fields}
+          {dirty && <button type="button" className="reset" onClick={() => setF(EMPTY)}>Reset</button>}
+        </div>
+      )}
+      <span className="count" aria-live="polite"><b>{list.length}</b> of {designs.length}</span>
     </div>
   );
+
+  const sheetEl = sheet ? (
+    <div className="sheet-overlay" onClick={() => setSheet(false)}>
+      <div className="sheet" id="filters-sheet" role="dialog" aria-modal="true" aria-label="Filters" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-head">
+          <strong>Filters</strong>
+          <button type="button" className="x" onClick={() => setSheet(false)} aria-label="Close filters">×</button>
+        </div>
+        {fields}
+        <div className="sheet-actions">
+          <button type="button" className="reset" onClick={() => setF(EMPTY)} disabled={!dirty}>Reset</button>
+          <button type="button" className="run" onClick={() => setSheet(false)}>Show {list.length}</button>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <>
       {slot ? createPortal(bar, slot) : bar}
+      {sheetEl && createPortal(sheetEl, document.body)}
       {list.length === 0 ? (
         <div className="empty">No sites match these filters.</div>
       ) : (
         <div className="grid">
           {list.map((d, i) => (
-            <button key={d.slug} className="card" onClick={() => onOpen(d.slug)} title={d.one_liner}>
+            <button type="button" key={d.slug} className="card" onClick={() => onOpen(d.slug)} title={d.one_liner}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="shot" src={d.screenshot} alt={`${d.name} landing page`} loading={i < 8 ? "eager" : "lazy"} decoding="async" width={1200} height={750} />
+              <img
+                className="shot"
+                src={d.screenshot}
+                srcSet={`${thumbSrc(d.screenshot)} 800w, ${d.screenshot} 1200w`}
+                sizes="(max-width: 860px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                alt={`${d.name} landing page`}
+                width={1200}
+                height={750}
+                loading={i < 4 ? "eager" : "lazy"}
+                decoding={i === 0 ? "auto" : "async"}
+                fetchPriority={i === 0 ? "high" : "auto"}
+              />
               <span className="cap">
                 <span className="n">{d.name}</span>
                 <span className="badge">{d.batch}</span>

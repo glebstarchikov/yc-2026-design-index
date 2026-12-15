@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Design } from "@/lib/types";
+import { thumbSrc } from "@/lib/thumb";
 import Code, { copy } from "./Code";
 
 export default function Drawer({ d, onClose }: { d: Design; onClose: () => void }) {
@@ -26,12 +27,23 @@ export default function Drawer({ d, onClose }: { d: Design; onClose: () => void 
     <div className="overlay" onClick={onClose}>
       <aside className="drawer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={d.name}>
         <div className="dhead">
-          <h2>{d.name}</h2>
-          <span className="badge">{d.batch}</span>
-          <button className="x" onClick={onClose} aria-label="Close">×</button>
+          <div className="dtitle">
+            <h2>{d.name}</h2>
+            <span className="badge">{d.batch}</span>
+          </div>
+          <button type="button" className="x" onClick={onClose} aria-label="Close">×</button>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="dshot" src={d.screenshot} alt={`${d.name} hero`} width={1200} height={750} />
+        <img
+          className="dshot"
+          src={d.screenshot}
+          srcSet={`${thumbSrc(d.screenshot)} 800w, ${d.screenshot} 1200w`}
+          sizes="(max-width: 860px) 100vw, 860px"
+          alt={`${d.name} hero`}
+          width={1200}
+          height={750}
+          decoding="async"
+        />
         <div className="dbody">
           <p className="oneliner">{d.one_liner}</p>
           <div className="links">

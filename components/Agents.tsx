@@ -90,8 +90,8 @@ export default function Agents() {
           <select value={tool} onChange={(e) => { setTool(e.target.value); setArgs(JSON.stringify(EXAMPLES[e.target.value])); }} aria-label="Tool">
             {Object.keys(EXAMPLES).map((t) => <option key={t}>{t}</option>)}
           </select>
-          <input className="mono" style={{ flex: 1, minWidth: 240 }} value={args} onChange={(e) => setArgs(e.target.value)} aria-label="Arguments (JSON)" />
-          <button className="run" onClick={run} disabled={busy}>{busy ? "Running…" : "Run tools/call"}</button>
+          <input className="mono args" value={args} onChange={(e) => setArgs(e.target.value)} aria-label="Arguments (JSON)" spellCheck={false} />
+          <button type="button" className="run" onClick={run} disabled={busy}>{busy ? "Running…" : "Run tools/call"}</button>
         </div>
         {out && <Code text={out} />}
       </div>

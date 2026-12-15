@@ -1,4 +1,8 @@
+import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
+
+// Vercel invokes `next build` directly, which skips npm's prebuild hook.
+execSync("node scripts/thumbs.mjs", { stdio: "inherit" });
 
 const nextConfig: NextConfig = {
   images: { unoptimized: true },
