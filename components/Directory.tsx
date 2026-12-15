@@ -42,13 +42,20 @@ export default function Directory({ designs, onOpen }: { designs: Design[]; onOp
 
   useEffect(() => {
     if (!sheet) return;
-    const prev = document.body.style.overflow;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const background = [...document.body.children].filter((el) => !el.classList.contains("sheet-overlay"));
+    background.forEach((el) => el.setAttribute("inert", ""));
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = document.getElementById("filters-sheet");
+    dialog?.querySelector<HTMLElement>("button, [href], input, select, textarea")?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSheet(false); };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
+      document.body.style.overflow = prevOverflow;
+      background.forEach((el) => el.removeAttribute("inert"));
       window.removeEventListener("keydown", onKey);
+      previouslyFocused?.focus();
     };
   }, [sheet]);
 
@@ -126,7 +133,15 @@ export default function Directory({ designs, onOpen }: { designs: Design[]; onOp
 
   const sheetEl = sheet ? (
     <div className="sheet-overlay" onClick={() => setSheet(false)}>
-      <div className="sheet" id="filters-sheet" role="dialog" aria-modal="true" aria-label="Filters" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" id="filters-sheet" role="dialog" aria-modal="true" aria-label="Filters" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => {
+        if (e.key !== "Tab") return;
+        const items = [...e.currentTarget.querySelectorAll<HTMLElement>("button, [href], input, select, textarea")].filter((el) => !el.hasAttribute("disabled"));
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }}>
         <div className="sheet-head">
           <strong>Filters</strong>
           <button type="button" className="x" onClick={() => setSheet(false)} aria-label="Close filters">×</button>

@@ -13,8 +13,9 @@ export default function Drawer({ d, onClose }: { d: Design; onClose: () => void 
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = ""; };
+    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = prevOverflow; };
   }, [onClose]);
 
   const json = JSON.stringify({ ...d, screenshot_url: origin + d.screenshot }, null, 2);

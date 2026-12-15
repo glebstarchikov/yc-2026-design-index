@@ -1,6 +1,6 @@
 // Mobile/grid WebPs. The directory serves these via srcset so a phone
 // does not download the 1200px capture for every card.
-import { readdir, stat } from "node:fs/promises";
+import { open, readdir, rename, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -20,19 +20,44 @@ async function files(dir) {
 const list = await files(root);
 let made = 0;
 
+async function isCompleteWebp(file) {
+  let fh;
+  try {
+    fh = await open(file, "r");
+    const buf = Buffer.alloc(12);
+    const { bytesRead } = await fh.read(buf, 0, 12, 0);
+    if (bytesRead < 12) return false;
+    if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WEBP") return false;
+    const size = (await fh.stat()).size;
+    return size > 32 && size === buf.readUInt32LE(4) + 8;
+  } catch {
+    return false;
+  } finally {
+    await fh?.close();
+  }
+}
+
 async function one(src) {
   const dest = src.replace(/\.webp$/, ".800.webp");
   const srcStat = await stat(src);
   try {
     const destStat = await stat(dest);
-    if (destStat.mtimeMs >= srcStat.mtimeMs && destStat.size > 0) return;
+    if (destStat.mtimeMs >= srcStat.mtimeMs && (await isCompleteWebp(dest))) return;
   } catch {
     /* missing */
   }
-  await sharp(src)
-    .resize({ width: WIDTH, withoutEnlargement: true })
-    .webp({ quality: 76, effort: 4 })
-    .toFile(dest);
+  const tmp = `${dest}.${process.pid}.${Math.random().toString(16).slice(2)}.tmp`;
+  try {
+    await sharp(src)
+      .resize({ width: WIDTH, withoutEnlargement: true })
+      .webp({ quality: 76, effort: 4 })
+      .toFile(tmp);
+    if (!(await isCompleteWebp(tmp))) throw new Error(`incomplete thumbnail for ${path.basename(src)}`);
+    await rename(tmp, dest);
+  } catch (err) {
+    await unlink(tmp).catch(() => {});
+    throw err;
+  }
   made++;
 }
 

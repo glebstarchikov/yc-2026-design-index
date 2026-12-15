@@ -17,7 +17,7 @@ img { max-width: 100%; height: auto; }
 code, pre, .mono { font-family: var(--mono); font-size: 12px; }
 
 .top { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
-.bar { display: flex; align-items: center; gap: 24px; height: 48px; padding: 0 16px; }
+.bar { display: flex; align-items: center; gap: 24px; height: 48px; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
 .brand { font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .brand .y { display: inline-grid; place-items: center; width: 20px; height: 20px; background: var(--yc); color: #fff; font-weight: 700; font-size: 13px; }
 .tabs { display: flex; gap: 0; height: 100%; }
@@ -61,8 +61,8 @@ code, pre, .mono { font-family: var(--mono); font-size: 12px; }
 .empty { padding: 64px 16px; color: var(--muted); }
 
 .overlay { position: fixed; inset: 0; background: rgba(17,17,17,0.35); z-index: 50; display: flex; justify-content: flex-end; }
-.drawer { width: min(860px, 100%); height: 100%; overflow-y: auto; background: #fff; border-left: 1px solid var(--line); }
-.dhead { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 10px 16px; z-index: 2; }
+.drawer { width: min(860px, 100%); height: 100%; overflow-y: auto; background: #fff; border-left: 1px solid var(--line); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); padding-bottom: env(safe-area-inset-bottom); }
+.dhead { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; z-index: 2; }
 .dtitle { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
 .dhead h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; min-width: 0; overflow-wrap: anywhere; }
 .x { margin-left: auto; border: 1px solid var(--line); background: #fff; width: 30px; height: 30px; cursor: pointer; font-size: 16px; }
@@ -165,7 +165,7 @@ main { min-width: 0; }
   .count { margin-left: 0; flex: none; }
 }
 @media (max-width: 720px) {
-  .dhead { min-height: 52px; padding: 4px 8px 4px 12px; }
+  .dhead { min-height: 52px; padding: calc(4px + env(safe-area-inset-top)) 8px 4px 12px; }
   .dhead .x { width: 44px; height: 44px; flex: none; }
   .dhead h2 { font-size: 16px; }
   .dbody { padding: 12px; }
@@ -198,9 +198,9 @@ main { min-width: 0; }
 }
 @media (max-width: 520px) {
   .bar { height: auto; flex-wrap: wrap; align-items: stretch; gap: 0; padding: 0; }
-  .brand { flex: 1 1 100%; height: 44px; padding: 0 12px; padding-left: max(12px, env(safe-area-inset-left)); min-width: 0; }
+  .brand { flex: 1 1 100%; height: 44px; padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); min-width: 0; }
   .brand-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tabs { flex: 1 1 100%; height: 44px; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tabs { flex: 1 1 100%; height: 44px; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
   .tabs::-webkit-scrollbar { display: none; }
   .tab { flex: 1 0 auto; height: 44px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
   .cap { flex-wrap: wrap; row-gap: 2px; column-gap: 6px; padding: 6px 8px 8px; }

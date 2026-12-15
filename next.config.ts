@@ -1,8 +1,14 @@
 import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
 
-// Vercel invokes `next build` directly, which skips npm's prebuild hook.
-execSync("node scripts/thumbs.mjs", { stdio: "inherit" });
+// Vercel runs `next build`, which skips npm's prebuild hook, so the
+// thumbnails have to be produced when this config loads. `next start`
+// also loads the config and must not: sharp is a devDependency, and a
+// production install would crash on boot even when the files already exist.
+const nextCommand = process.argv[2];
+if (nextCommand === "build" || nextCommand === "dev") {
+  execSync("node scripts/thumbs.mjs", { stdio: "inherit" });
+}
 
 const nextConfig: NextConfig = {
   images: { unoptimized: true },
