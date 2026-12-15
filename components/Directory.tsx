@@ -43,10 +43,10 @@ export default function Directory({ designs, onOpen }: { designs: Design[]; onOp
   useEffect(() => {
     if (!sheet) return;
     const prevOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
     document.body.style.overflow = "hidden";
     const background = [...document.body.children].filter((el) => !el.classList.contains("sheet-overlay"));
     background.forEach((el) => el.setAttribute("inert", ""));
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const dialog = document.getElementById("filters-sheet");
     dialog?.querySelector<HTMLElement>("button, [href], input, select, textarea")?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSheet(false); };
