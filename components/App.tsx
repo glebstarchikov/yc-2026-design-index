@@ -57,10 +57,10 @@ export default function App({ designs, stats, rules }: { designs: Design[]; stat
     <>
       <header className="top">
         <div className="bar">
-          <div className="brand"><span className="y">Y</span>YC 2026 Design Index</div>
-          <nav className="tabs">
+          <div className="brand"><span className="y">Y</span><span className="brand-t">YC 2026 Design Index</span></div>
+          <nav className="tabs" aria-label="Sections">
             {TABS.map((t) => (
-              <button key={t.id} className={"tab" + (tab === t.id ? " on" : "")} onClick={() => go(t.id)}>{t.label}</button>
+              <button type="button" key={t.id} className={"tab" + (tab === t.id ? " on" : "")} onClick={() => go(t.id)}>{t.label}</button>
             ))}
           </nav>
           <div className="meta">
@@ -78,6 +78,7 @@ export default function App({ designs, stats, rules }: { designs: Design[]; stat
       <footer className="foot">
         <span>Screenshots captured 13 Dec 2026 at 1440×900. Labels come from DOM heuristics; treat percentages as approximate.</span>
         <span>Screenshots and trademarks belong to their companies. Not affiliated with Y Combinator.</span>
+        <a className="gh" href="https://github.com/glebstarchikov/yc-2026-design-index" target="_blank" rel="noreferrer">GitHub</a>
       </footer>
       {current && <Drawer d={current} onClose={close} />}
     </>
