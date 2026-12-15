@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Design } from "@/lib/types";
 import Code, { copy } from "./Code";
+import Shot from "./Shot";
 
 export default function Drawer({ d, onClose }: { d: Design; onClose: () => void }) {
   const [copied, setCopied] = useState<string | null>(null);
@@ -30,8 +31,7 @@ export default function Drawer({ d, onClose }: { d: Design; onClose: () => void 
           <span className="badge">{d.batch}</span>
           <button className="x" onClick={onClose} aria-label="Close">×</button>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="dshot" src={d.screenshot} alt={`${d.name} hero`} width={1200} height={750} />
+        <Shot className="dshot" src={d.screenshot} alt={`${d.name} hero`} sizes="(max-width: 860px) 100vw, 860px" priority />
         <div className="dbody">
           <p className="oneliner">{d.one_liner}</p>
           <div className="links">

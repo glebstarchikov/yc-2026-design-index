@@ -2,6 +2,7 @@
 
 import type { Design } from "@/lib/types";
 import type { rules as RulesT } from "@/lib/rules";
+import Shot from "./Shot";
 
 type Row = [string, number, number];
 
@@ -81,9 +82,8 @@ export default function Research({ stats, rules, bySlug, onOpen }: { stats: Reco
               const d = bySlug.get(e.slug);
               if (!d) return null;
               return (
-                <button key={e.slug} onClick={() => onOpen(e.slug)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={d.screenshot} alt={`${d.name} hero`} loading="lazy" />
+                <button type="button" key={e.slug} onClick={() => onOpen(e.slug)}>
+                  <Shot src={d.screenshot} alt={`${d.name} hero`} sizes="(max-width: 760px) 50vw, 340px" />
                   <span className="c"><b>{e.name} <span className="badge">{d.batch}</span></b><span>{e.note}</span></span>
                 </button>
               );

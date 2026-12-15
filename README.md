@@ -15,6 +15,7 @@ Screenshots, design tokens and research on **409 Y Combinator Winter 2026 (W26) 
 | `data/stats.json` | The quantitative breakdown (theme, fonts, stack, hero visual, CTA, trust signals, layout and copy stats) |
 | `data/summary.md` | The research write-up: general rules, strongest takeaways with examples, clichés to avoid, limitations |
 | `public/screenshots/{W26,S26}/{slug}.webp` | 1200px WebP of each site's first viewport (captured at 1440×900) |
+| `public/screenshots/w640/` and `w960/` | Same frames at 640px and 960px, used by the page `srcset` |
 
 The site has three tabs: **Directory** (filterable screenshot grid with a detail drawer per site), **Research** (charts and findings) and **Agents & MCP** (connection snippets and a live tool tester).
 
@@ -83,5 +84,6 @@ Screenshots and trademarks belong to their respective companies. This project is
 npm install
 npm run dev
 # regenerate data from a local capture: python3 scripts/prepare_data.py
+# regenerate 640/960 screenshot variants: sh scripts/resize_screenshots.sh
 # regenerate llms.txt files: BASE_URL=https://your-domain python3 scripts/gen_llms.py
 ```
