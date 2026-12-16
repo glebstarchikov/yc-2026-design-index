@@ -126,5 +126,11 @@
   }
   html {
     @apply font-sans;
+    color-scheme: dark;
+    caret-color: var(--foreground);
+  }
+  ::selection {
+    background: var(--foreground);
+    color: var(--background);
   }
 }

@@ -4,10 +4,40 @@ const SILENT =
   "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA="
 
 let player: HTMLAudioElement | null = null
+let audioContext: AudioContext | null = null
+let analyser: AnalyserNode | null = null
+let wired = false
+const bins = new Uint8Array(256)
+
+function wire(el: HTMLAudioElement) {
+  if (wired) return
+  const context = audioContext ?? new AudioContext()
+  audioContext = context
+  const source = context.createMediaElementSource(el)
+  const node = context.createAnalyser()
+  node.fftSize = 256
+  source.connect(node)
+  node.connect(context.destination)
+  analyser = node
+  wired = true
+}
+
+export function getOutputVolume() {
+  if (!analyser) return 0
+  analyser.getByteTimeDomainData(bins)
+  let sum = 0
+  for (let i = 0; i < bins.length; i += 1) {
+    const sample = (bins[i] - 128) / 128
+    sum += sample * sample
+  }
+  return Math.min(1, Math.sqrt(sum / bins.length) * 4)
+}
 
 export function primeAudio() {
   const el = player ?? new Audio()
   player = el
+  audioContext = audioContext ?? new AudioContext()
+  void audioContext.resume().catch(() => undefined)
   el.src = SILENT
   void el.play().catch(() => undefined)
   try {
@@ -31,6 +61,12 @@ export function playBlob(blob: Blob) {
       reject(new Error("audio"))
     }
     el.src = url
+    try {
+      wire(el)
+    } catch {
+      /* the element can only be wired once */
+    }
+    void audioContext?.resume().catch(() => undefined)
     void el.play().catch(reject)
   })
 }

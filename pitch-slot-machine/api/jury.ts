@@ -37,6 +37,10 @@ export async function POST(request: Request) {
     tagline?: string
     pitch?: string
     answer?: string
+    problem?: string
+    customer?: string
+    twist?: string
+    model?: string
     prior?: Prior[]
   }
   try {
@@ -52,6 +56,10 @@ export async function POST(request: Request) {
   const tagline = String(body.tagline ?? "").trim().slice(0, LIMITS.tagline)
   const pitch = String(body.pitch ?? "").trim().slice(0, LIMITS.pitch)
   const answer = String(body.answer ?? "").trim().slice(0, LIMITS.answer)
+  const problem = String(body.problem ?? "").trim().slice(0, LIMITS.problem)
+  const customer = String(body.customer ?? "").trim().slice(0, LIMITS.customer)
+  const twist = String(body.twist ?? "").trim().slice(0, LIMITS.twist)
+  const business = String(body.model ?? "").trim().slice(0, LIMITS.model)
   if (!name || !tagline || !pitch) return jsonError("Name, tagline, and pitch are required.", 400)
   if (phase === "scores" && !answer) return jsonError("Answer the questions before scores.", 400)
   const prior = Array.isArray(body.prior) ? body.prior.slice(0, 2) : []
@@ -71,7 +79,7 @@ export async function POST(request: Request) {
       model: gateway(model),
       providerOptions: { openai: { reasoningEffort: "low" } },
       system: `You are ${persona.name}. ${persona.brief} Speak in first person. Be funny, and react to the actual words the founder used. You may disagree with the other judges by name. ${task}`,
-      prompt: `Startup: ${name}\nTagline: ${tagline}\nPitch: ${pitch}\n${answer ? `Answer: ${answer}\n` : ""}Other judges so far:\n${heard || "(none yet)"}`,
+      prompt: `Startup: ${name}\nTagline: ${tagline}\nProblem: ${problem || "(not stated)"}\nCustomer: ${customer || "(not stated)"}\nTwist: ${twist || "(not stated)"}\nBusiness model: ${business || "(not stated)"}\nPitch: ${pitch}\n${answer ? `Answer: ${answer}\n` : ""}Other judges so far:\n${heard || "(none yet)"}`,
     })
     let raw = ""
     for await (const chunk of result.textStream) raw += chunk
