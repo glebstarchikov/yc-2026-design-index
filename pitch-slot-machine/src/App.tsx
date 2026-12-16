@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TWIST, WHAT, WHO } from "./data";
 import {
+  BATCH,
   buildPitch,
   decodeSpin,
   encodeSpin,
@@ -121,10 +122,6 @@ export default function App() {
     const timer = window.setTimeout(() => finish(), 3400);
     return () => window.clearTimeout(timer);
   }, [phase, spinId, finish]);
-
-  useEffect(() => {
-    if (phase === "show" && pitch) setStatus(`${pitch.name}. ${pitch.tagline}`);
-  }, [phase, pitch]);
 
   useEffect(() => {
     if (phase !== "show" || !shown || reduced || !isJackpot(shown)) return;
@@ -305,11 +302,12 @@ export default function App() {
         </div>
       </div>
 
-      <section className="ticket" aria-live="off">
+      <section className="ticket">
+        <div className="result" aria-live="polite" aria-atomic="true">
         <div key={shown ? encodeSpin(shown) : "idle"} className={phase === "spin" ? "copy dim" : "copy in"}>
           <div className="ticket-top">
             <h2 className="name">{pitch ? pitch.name : "Pull the lever"}</h2>
-            <p className="sticker">{pitch ? pitch.batch : "YC W27"}</p>
+            <p className="sticker">{BATCH}</p>
           </div>
           <p className="tagline">
             {pitch ? pitch.tagline : "A customer, a borrowed model, and one twist nobody requested."}
@@ -322,9 +320,10 @@ export default function App() {
             </p>
           </div>
         </div>
+        </div>
 
         <div className="meta">
-          <div className={pitch?.jackpot ? "stamp hot" : "stamp"} aria-label={pitch ? `Demo Day score ${pitch.score}, ${pitch.verdict}` : "Demo Day score, empty"}>
+          <div className={pitch?.jackpot ? "stamp hot" : pitch ? "stamp" : "stamp waiting"} aria-label={pitch ? `Demo Day score ${pitch.score}, ${pitch.verdict}` : "Demo Day score, not yet spun"}>
             <b>{pitch ? pitch.score : "–.–"}</b>
             <span>{pitch ? pitch.verdict : "spin"}</span>
           </div>

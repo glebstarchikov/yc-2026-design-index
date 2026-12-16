@@ -19,7 +19,7 @@ export type Pitch = {
 
 const SUFFIX = ["ly", "base", "lane", "cart", "well", "bin", "run", "day", "club", "pit", "jar", "kit", "dock", "pop", "fox", "lab"];
 const SECOND = ["Dispatch", "Radio", "Counter", "Office", "Window", "Night", "Supply", "Signal"];
-const BATCHES = ["YC W27", "YC S27", "YC W28", "YC S28", "YC W29"];
+export const BATCH = "YC W27";
 const VERDICTS = ["feral", "ripe", "early", "wild", "odd", "sure", "soft", "loud"];
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const RAISES = ["1.5", "2", "2.5", "4", "6", "8"];
@@ -164,7 +164,7 @@ export function buildPitch(spin: Spin): Pitch {
     name,
     tagline: `${name} is ${offer}.`,
     pitch: fit(bases[template], spin.salt),
-    batch: pick(BATCHES, spin.salt + spin.who),
+    batch: BATCH,
     score: scoreOf(spin, jackpot),
     verdict: jackpot ? "jackpot" : pick(VERDICTS, mix(spin, 11)),
     jackpot,

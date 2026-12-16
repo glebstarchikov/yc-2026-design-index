@@ -6,7 +6,7 @@
   --lemon: #ffe14a;
   --concrete: #d9dcd6;
   --display: "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif;
-  --body: "Familjen Grotesk Variable", "Familjen Grotesk", sans-serif;
+  --body: "Atkinson Hyperlegible", sans-serif;
   --item: 68px;
   --window: 100px;
   color-scheme: dark;
@@ -28,8 +28,14 @@ body {
 }
 button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
 ::selection { background: var(--persimmon); color: var(--ink); }
-:focus { outline: none; }
-:focus-visible { outline: 2px solid var(--lemon); outline-offset: 3px; }
+button:focus-visible {
+  outline: 3px solid var(--lemon);
+  outline-offset: 3px;
+}
+.ticket button:focus-visible {
+  outline: 3px solid #8f250c;
+  outline-offset: 3px;
+}
 
 .sr {
   position: absolute;
@@ -114,6 +120,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
   overflow: hidden;
   border-radius: 10px;
   background: #141614;
+}
+.reel.go .window {
   mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 85%, transparent 100%);
 }
 .mover { position: relative; }
@@ -123,8 +131,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
   inset: 0;
   transform: translateY(5px);
   opacity: 0;
+  visibility: hidden;
 }
-.reel.go .ghost { animation: smear var(--spin) linear forwards; }
+.reel.go .ghost {
+  visibility: visible;
+  animation: smear var(--spin) linear forwards;
+}
 @keyframes smear {
   0%, 40% { opacity: 0.16; }
   100% { opacity: 0; }
@@ -178,7 +190,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
   margin-top: 7px;
   color: #e4e7e0;
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 700;
   text-align: center;
 }
 
@@ -198,7 +210,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
   box-shadow: 0 16px 28px rgba(0, 0, 0, 0.24);
   color-scheme: light;
 }
-.ticket :focus-visible { outline-color: var(--persimmon); }
+.result,
 .copy {
   min-height: 0;
   flex: 0 1 auto;
@@ -305,6 +317,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
   line-height: 1;
   letter-spacing: -0.03em;
 }
+.stamp.waiting {
+  color: #8f250c;
+  border-color: #8f250c;
+  box-shadow: inset 0 0 0 3px var(--face), inset 0 0 0 5px #8f250c;
+}
 .stamp.hot {
   background: var(--lemon);
   color: var(--ink);
@@ -329,7 +346,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
   border: 1.5px solid var(--ink);
   background: transparent;
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 700;
   font-size: 16px;
 }
 .rehearse:disabled { opacity: 0.4; cursor: default; }
@@ -372,7 +389,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
   background: #2a3128;
   color: var(--face);
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 700;
 }
 .dock-btn:disabled { opacity: 0.4; cursor: default; }
 .dock-btn:active:not(:disabled) { transform: translateY(2px); background: #232922; }
