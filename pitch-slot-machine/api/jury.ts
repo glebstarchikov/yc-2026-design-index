@@ -69,12 +69,13 @@ export async function POST(request: Request) {
     const model = process.env.AI_GATEWAY_MODEL || GATEWAY_MODEL
     const result = streamText({
       model: gateway(model),
-      maxOutputTokens: phase === "scores" ? 160 : 100,
+      providerOptions: { openai: { reasoningEffort: "low" } },
       system: `You are ${persona.name}. ${persona.brief} Speak in first person. Be funny, and react to the actual words the founder used. You may disagree with the other judges by name. ${task}`,
       prompt: `Startup: ${name}\nTagline: ${tagline}\nPitch: ${pitch}\n${answer ? `Answer: ${answer}\n` : ""}Other judges so far:\n${heard || "(none yet)"}`,
     })
     let raw = ""
     for await (const chunk of result.textStream) raw += chunk
+    if (!raw.trim()) return jsonError("The jury came back empty. Try again.", 503)
     return new Response(shapeJudgeText(raw, phase), {
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     })
