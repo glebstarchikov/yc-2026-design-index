@@ -5,6 +5,29 @@ import { allow, clientIp, jsonError } from "./limit.js"
 
 type Prior = { judge: number; text: string }
 
+function sentences(text: string, max: number) {
+  const parts = text
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(/(?<=[.!?])\s+/)
+    .filter(Boolean)
+  return parts.slice(0, max).join(" ")
+}
+
+function shapeJudgeText(raw: string, phase: "questions" | "scores") {
+  const text = raw.replace(/\s+/g, " ").trim()
+  if (phase === "questions") {
+    const body = sentences(text, 3)
+    return body.length > 420 ? body.slice(0, 420).replace(/\s+\S*$/, "") : body
+  }
+  const scoreMatch = text.match(/SCORE:\s*(\d{1,2})/)
+  const score = scoreMatch ? Math.max(0, Math.min(10, Number(scoreMatch[1]))) : 5
+  const prose = text.replace(/SCORE:\s*\d{1,2}.*/, "").trim()
+  let body = sentences(prose, 2)
+  if (body.length > 320) body = body.slice(0, 320).replace(/\s+\S*$/, "")
+  return `${body}\nSCORE: ${score}`
+}
+
 export async function POST(request: Request) {
   if (!allow(clientIp(request), 24)) return jsonError("Too many judge calls. Wait a few minutes.", 429)
   let body: {
@@ -40,16 +63,21 @@ export async function POST(request: Request) {
     .join("\n")
   const task =
     phase === "questions"
-      ? "React in 1 to 3 sentences, then ask exactly one tough question. Do not give a score."
-      : "Give a one-line verdict. Then a last line exactly SCORE: N where N is an integer from 0 to 10. Nothing after it."
+      ? "At most two short sentences, then one short question. Under 40 words. Do not give a score."
+      : "Exactly two short sentences, under 40 words. Then a final line that is only SCORE: N, where N is an integer from 0 to 10. Do not write anything after that line."
   try {
     const model = process.env.AI_GATEWAY_MODEL || GATEWAY_MODEL
     const result = streamText({
       model: gateway(model),
+      maxOutputTokens: phase === "scores" ? 160 : 100,
       system: `You are ${persona.name}. ${persona.brief} Speak in first person. Be funny, and react to the actual words the founder used. You may disagree with the other judges by name. ${task}`,
       prompt: `Startup: ${name}\nTagline: ${tagline}\nPitch: ${pitch}\n${answer ? `Answer: ${answer}\n` : ""}Other judges so far:\n${heard || "(none yet)"}`,
     })
-    return result.toTextStreamResponse()
+    let raw = ""
+    for await (const chunk of result.textStream) raw += chunk
+    return new Response(shapeJudgeText(raw, phase), {
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    })
   } catch (error) {
     const message = error instanceof Error ? error.message : "The jury is offline."
     return jsonError(message, 503)

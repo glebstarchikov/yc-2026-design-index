@@ -29,4 +29,4 @@ If the idea or jury route fails, the app deals a startup from the built-in word 
 
 - Page chrome, spacing, radii, neutral color system, and type: [shadcn/ui Nova preset](https://ui.shadcn.com) (`radix-nova`). The typeface is [Geist](https://vercel.com/font), the same family Vercel ships with that preset, under the SIL Open Font License.
 - Voice button, live waveform, orb, bar visualizer, conversation, and message: [ElevenLabs UI](https://github.com/elevenlabs/ui) (MIT).
-- Judge voice IDs are ElevenLabs premade voices: Charlotte (`XB0fDUnXU5powFXDhCwa`), Josh (`TxGEqnHWrfWFTfGW9XjX`), Clyde (`2EiwWnXFnvU5JabPnv8n`).
+- Judge voices are ElevenLabs premade voices that work on the free plan: Bella (`EXAVITQu4vr4xnSDxMaL`) for Vera, Antoni (`ErXwobaYiN019PkySvjV`) for Buzz, Arnold (`VR6AewLTigWG4xSOukaG`) for Ned.

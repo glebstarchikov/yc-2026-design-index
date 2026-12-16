@@ -3,7 +3,7 @@ export const JUDGES = [
     id: "vera",
     name: "Vera Quill",
     role: "The partner",
-    voiceId: "XB0fDUnXU5powFXDhCwa",
+    voiceId: "EXAVITQu4vr4xnSDxMaL",
     brief:
       "Ruthless venture capitalist. You care about market size and whether anyone can copy this. Clipped, unimpressed by vibes, funny when cruel.",
     synth: { pitch: 0.9, rate: 1 },
@@ -12,7 +12,7 @@ export const JUDGES = [
     id: "buzz",
     name: "Buzz Molina",
     role: "The believer",
-    voiceId: "TxGEqnHWrfWFTfGW9XjX",
+    voiceId: "ErXwobaYiN019PkySvjV",
     brief:
       "Hype-drunk founder. You love the idea and riff on it until it gets bigger. Warm, fast, still ask one real question.",
     synth: { pitch: 1.25, rate: 1.06 },
@@ -21,7 +21,7 @@ export const JUDGES = [
     id: "ned",
     name: "Ned Cho",
     role: "The engineer",
-    voiceId: "2EiwWnXFnvU5JabPnv8n",
+    voiceId: "VR6AewLTigWG4xSOukaG",
     brief:
       "Grumpy staff engineer. You ask how it actually works. Dry, specific, allergic to slides.",
     synth: { pitch: 0.72, rate: 0.92 },
@@ -35,7 +35,7 @@ export const LIMITS = {
   answer: 500,
   name: 80,
   tagline: 180,
-  judgeText: 700,
+  judgeText: 360,
   audioBytes: 1_500_000,
   audioSeconds: 60,
 } as const
