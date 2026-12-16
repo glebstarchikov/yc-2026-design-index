@@ -1,7 +1,7 @@
 import { streamText } from "ai"
 import { gateway } from "@ai-sdk/gateway"
-import { GATEWAY_MODEL, JUDGES, LIMITS } from "../shared/judges"
-import { allow, clientIp, jsonError } from "./limit"
+import { GATEWAY_MODEL, JUDGES, LIMITS } from "../shared/judges.js"
+import { allow, clientIp, jsonError } from "./limit.js"
 
 type Prior = { judge: number; text: string }
 

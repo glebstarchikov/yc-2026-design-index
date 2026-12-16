@@ -1,5 +1,5 @@
-import { JUDGES, LIMITS, TTS_MODEL } from "../shared/judges"
-import { allow, clientIp, jsonError } from "./limit"
+import { JUDGES, LIMITS, TTS_MODEL } from "../shared/judges.js"
+import { allow, clientIp, jsonError } from "./limit.js"
 
 const VOICES = new Set(JUDGES.map((judge) => judge.voiceId))
 

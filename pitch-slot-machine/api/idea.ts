@@ -1,7 +1,7 @@
 import { generateText } from "ai"
 import { gateway } from "@ai-sdk/gateway"
-import { GATEWAY_MODEL, LIMITS } from "../shared/judges"
-import { allow, clientIp, jsonError } from "./limit"
+import { GATEWAY_MODEL, LIMITS } from "../shared/judges.js"
+import { allow, clientIp, jsonError } from "./limit.js"
 
 export async function POST(request: Request) {
   if (!allow(clientIp(request), 20)) return jsonError("Too many ideas. Wait a few minutes.", 429)

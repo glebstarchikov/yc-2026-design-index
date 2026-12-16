@@ -1,5 +1,5 @@
-import { LIMITS, STT_MODEL } from "../shared/judges"
-import { allow, clientIp, jsonError } from "./limit"
+import { LIMITS, STT_MODEL } from "../shared/judges.js"
+import { allow, clientIp, jsonError } from "./limit.js"
 
 export async function POST(request: Request) {
   if (!allow(clientIp(request), 12)) return jsonError("Too many transcripts. Wait a few minutes.", 429)
