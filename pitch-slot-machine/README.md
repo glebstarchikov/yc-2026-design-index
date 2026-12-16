@@ -1,32 +1,32 @@
-# Pitch Slot Machine
+# Pitch
 
-A pocket slot machine that invents a ridiculous startup. Spin three reels — who, what, and twist — and it prints a name, a one-line pitch, and about seventy-five words you can read aloud in thirty seconds.
+Deal an absurd startup, pitch it out loud or in text, then face three judges. They ask one round of questions, score you out of 10, and the room either funds you or passes.
 
-Everything is generated in the browser from hand-written lists and templates. There is no API key and no account.
+The folder name stays `pitch-slot-machine` so the existing Vercel project does not have to move.
 
-## Scripts
+## Build
 
 ```bash
 npm install
 npm run build
 ```
 
-`npm run build` typechecks and writes a static site to `dist/`. Preview it with `npm run preview`.
+Output directory: `dist/`. Framework: Vite. Server routes live in `api/` and deploy as Vercel Functions next to the static build.
 
-## Deploy
+## Environment
 
-This folder is its own project. On Vercel, set the root to this directory (or push the folder as its own repo):
+Set these on the Vercel project. Do not prefix them with `VITE_`. They stay on the server.
 
-- Framework: Vite
-- Build command: `npm run build`
-- Output directory: `dist`
+| Variable | Required | What it does |
+|---|---|---|
+| `ELEVENLABS_API_KEY` | Yes, for voices and dictation | ElevenLabs text-to-speech (`eleven_flash_v2_5`) and speech-to-text (`scribe_v2`). |
+| `AI_GATEWAY_API_KEY` | Local only, if you are not using `vercel dev` | Vercel AI Gateway key. On Vercel, the AI SDK uses the deployment OIDC token instead, so this can stay unset. |
+| `AI_GATEWAY_MODEL` | No | Defaults to `openai/gpt-5-mini`. |
 
-No environment variables.
+If the idea or jury route fails, the app deals a startup from the built-in word lists and still shows judge text. Voice falls back to the browser `speechSynthesis`. Dictation falls back to the Web Speech API when `getUserMedia` is missing.
 
-## Shared spins
+## Credits
 
-A finished spin is stored in the query string as `?s=`, a short seed. Opening that link shows the same company, tagline, pitch, batch, and Demo Day score. Copy puts the pitch and the link on the clipboard. Share uses the system share sheet when the browser has one, and copies the link otherwise.
-
-## Not a YC product
-
-The batch stickers and scores are fiction. This toy is not affiliated with Y Combinator.
+- Page chrome, spacing, radii, neutral color system, and type: [shadcn/ui Nova preset](https://ui.shadcn.com) (`radix-nova`). The typeface is [Geist](https://vercel.com/font), the same family Vercel ships with that preset, under the SIL Open Font License.
+- Voice button, live waveform, orb, bar visualizer, conversation, and message: [ElevenLabs UI](https://github.com/elevenlabs/ui) (MIT).
+- Judge voice IDs are ElevenLabs premade voices: Charlotte (`XB0fDUnXU5powFXDhCwa`), Josh (`TxGEqnHWrfWFTfGW9XjX`), Clyde (`2EiwWnXFnvU5JabPnv8n`).

@@ -1,366 +1,531 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { TWIST, WHAT, WHO } from "./data";
-import {
-  BATCH,
-  buildPitch,
-  decodeSpin,
-  encodeSpin,
-  isJackpot,
-  randomSpin,
-  shareText,
-  type Spin,
-} from "./generate";
-import Reel from "./Reel";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
+import { toast } from "sonner"
+import { BarVisualizer } from "@/components/ui/bar-visualizer"
+import { VoiceButton, type VoiceButtonState } from "@/components/ui/voice-button"
+import { Conversation, ConversationContent, ConversationEmptyState } from "@/components/ui/conversation"
+import { Message, MessageContent } from "@/components/ui/message"
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { JUDGES, LIMITS } from "../shared/judges"
+import { ideaFromSeed, randomSeed, type Idea } from "./idea"
+import { primeAudio, speakJudge } from "./audio"
 
-const WHO_WORDS = WHO.map((item) => item.reel);
-const WHAT_WORDS = WHAT.map((item) => item.reel);
-const TWIST_WORDS = TWIST.map((item) => item.reel);
-const TOTAL = 30_000;
-const COLORS = ["#FFE14A", "#FF4D1C", "#F4F1E8"];
+const Orb = lazy(() => import("@/components/ui/orb").then((mod) => ({ default: mod.Orb })))
 
-function readInitial(): Spin | null {
-  const params = new URLSearchParams(window.location.search);
-  return decodeSpin(params.get("s"));
+type Stage = "home" | "idea" | "questions" | "answer" | "scores" | "result"
+type Line = { judge: number; text: string }
+type Score = { judge: number; score: number; verdict: string }
+
+function readStart(): { stage: Stage; idea: Idea | null; scores: Score[] } {
+  const params = new URLSearchParams(window.location.search)
+  const name = params.get("n")
+  const tagline = params.get("t")
+  const seed = params.get("s")
+  const scores = (params.get("j") ?? "")
+    .split("-")
+    .map((part) => Number(part))
+    .filter((n) => Number.isInteger(n) && n >= 0 && n <= 10)
+  let idea: Idea | null = null
+  if (name && tagline) idea = { name, tagline, seed: seed || "" }
+  else if (seed) idea = ideaFromSeed(seed)
+  if (idea && scores.length === 3) {
+    return {
+      stage: "result",
+      idea,
+      scores: scores.map((score, judge) => ({ judge, score, verdict: "" })),
+    }
+  }
+  if (idea) return { stage: "idea", idea, scores: [] }
+  return { stage: "home", idea: null, scores: [] }
 }
 
-function buzz(pattern: number | number[]) {
+function parseScore(text: string) {
+  const match = text.match(/SCORE:\s*(\d{1,2})\s*$/)
+  const score = match ? Math.max(0, Math.min(10, Number(match[1]))) : 5
+  const verdict = text.replace(/\n?SCORE:\s*\d{1,2}\s*$/, "").trim()
+  return { score, verdict }
+}
+
+async function readError(response: Response) {
   try {
-    navigator.vibrate?.(pattern);
+    const data = (await response.json()) as { error?: string }
+    return data.error || "Request failed."
   } catch {
-    /* some browsers throw if vibration is blocked */
+    return "Request failed."
   }
 }
 
-function formatTime(ms: number) {
-  const seconds = Math.min(30, Math.max(0, Math.ceil(ms / 1000)));
-  return `0:${String(seconds).padStart(2, "0")}`;
-}
-
-async function writeClipboard(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.left = "-999px";
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    return ok;
+async function streamText(response: Response, onChunk: (text: string) => void) {
+  const reader = response.body?.getReader()
+  if (!reader) return ""
+  const decoder = new TextDecoder()
+  let text = ""
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    text += decoder.decode(value, { stream: true })
+    onChunk(text)
   }
-}
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => setReduced(media.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
+  return text
 }
 
 export default function App() {
-  const reduced = useReducedMotion();
-  const initial = useMemo(readInitial, []);
-  const [shown, setShown] = useState<Spin | null>(initial);
-  const [phase, setPhase] = useState<"idle" | "spin" | "show">(initial ? "show" : "idle");
-  const [spinId, setSpinId] = useState(0);
-  const [landed, setLanded] = useState(initial ? 3 : 0);
-  const [burst, setBurst] = useState(0);
-  const [left, setLeft] = useState(TOTAL);
-  const [running, setRunning] = useState(false);
-  const [copied, setCopied] = useState<"copy" | "share" | null>(null);
-  const [status, setStatus] = useState("");
-  const pending = useRef<Spin | null>(initial);
-  const stops = useRef(initial ? 3 : 0);
-  const finished = useRef(false);
-  const acc = useRef(0);
-  const startedAt = useRef<number | null>(null);
-  const bar = useRef<HTMLSpanElement>(null);
-  const pitchBox = useRef<HTMLDivElement>(null);
-  const copyTimer = useRef(0);
-  const seenJackpot = useRef<string | null>(null);
+  const start = useMemo(readStart, [])
+  const [stage, setStage] = useState<Stage>(start.stage)
+  const [idea, setIdea] = useState<Idea | null>(start.idea)
+  const [draftName, setDraftName] = useState(start.idea?.name ?? "")
+  const [draftTagline, setDraftTagline] = useState(start.idea?.tagline ?? "")
+  const [own, setOwn] = useState(false)
+  const [dealing, setDealing] = useState(false)
+  const [pitch, setPitch] = useState("")
+  const [answer, setAnswer] = useState("")
+  const [mic, setMic] = useState<VoiceButtonState>("idle")
+  const [output, setOutput] = useState<"text" | "voice">("text")
+  const [lines, setLines] = useState<Line[]>([])
+  const [scores, setScores] = useState<Score[]>(start.scores)
+  const [active, setActive] = useState<number | null>(null)
+  const [speaking, setSpeaking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const reduced = useMemo(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    [],
+  )
+  const recorder = useRef<MediaRecorder | null>(null)
+  const chunks = useRef<Blob[]>([])
+  const stopTimer = useRef(0)
+  const canDictate = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia
 
-  const pitch = useMemo(() => (shown ? buildPitch(shown) : null), [shown]);
-  const indices = pending.current ?? shown ?? { who: 0, what: 0, twist: 0, salt: 0 };
+  useEffect(() => {
+    if (!idea) return
+    const url = new URL(window.location.href)
+    if (idea.seed) url.searchParams.set("s", idea.seed)
+    url.searchParams.set("n", idea.name)
+    url.searchParams.set("t", idea.tagline)
+    if (scores.length === 3) url.searchParams.set("j", scores.map((item) => item.score).join("-"))
+    history.replaceState(null, "", url)
+  }, [idea, scores])
 
-  const finish = useCallback(() => {
-    if (finished.current) return;
-    finished.current = true;
-    const next = pending.current;
-    if (next) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("s", encodeSpin(next));
-      history.replaceState(null, "", url);
+  async function deal() {
+    const seed = randomSeed()
+    const fallback = ideaFromSeed(seed)
+    setIdea(fallback)
+    setDraftName(fallback.name)
+    setDraftTagline(fallback.tagline)
+    setOwn(false)
+    setStage("idea")
+    setLines([])
+    setScores([])
+    setPitch("")
+    setAnswer("")
+    setDealing(true)
+    try {
+      const response = await fetch("/api/idea", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ seed, hintName: fallback.name, hintTagline: fallback.tagline }),
+      })
+      if (!response.ok) return
+      const data = (await response.json()) as { name?: string; tagline?: string }
+      if (!data.name || !data.tagline) return
+      setIdea({ name: data.name, tagline: data.tagline, seed })
+      setDraftName(data.name)
+      setDraftTagline(data.tagline)
+    } catch {
+      toast.message("Using a dealt idea from the house deck.")
+    } finally {
+      setDealing(false)
     }
-    setShown(next);
-    setPhase("show");
-    setLanded(3);
-    setRunning(false);
-    acc.current = 0;
-    startedAt.current = null;
-    setLeft(TOTAL);
-    if (bar.current) bar.current.style.transform = "scaleX(1)";
-    if (next && isJackpot(next)) buzz([18, 36, 18, 36, 48]);
-  }, []);
+  }
 
-  const onReelStop = useCallback(() => {
-    buzz(10);
-    stops.current += 1;
-    setLanded(stops.current);
-    if (stops.current >= 3) finish();
-  }, [finish]);
+  function useOwn() {
+    setOwn(true)
+    setIdea(null)
+    setDraftName("")
+    setDraftTagline("")
+    setStage("idea")
+    setLines([])
+    setScores([])
+  }
 
-  useEffect(() => {
-    if (phase !== "spin") return;
-    const timer = window.setTimeout(() => finish(), 3400);
-    return () => window.clearTimeout(timer);
-  }, [phase, spinId, finish]);
+  function saveOwn() {
+    const name = draftName.trim().slice(0, LIMITS.name)
+    const tagline = draftTagline.trim().slice(0, LIMITS.tagline)
+    if (!name || !tagline) {
+      toast.error("Add a name and a one-line tagline.")
+      return
+    }
+    setIdea({ name, tagline, seed: idea?.seed || "" })
+    setOwn(false)
+  }
 
-  useEffect(() => {
-    if (phase !== "show" || !shown || reduced || !isJackpot(shown)) return;
-    const key = encodeSpin(shown);
-    if (seenJackpot.current === key) return;
-    seenJackpot.current = key;
-    setBurst((n) => n + 1);
-  }, [phase, shown, reduced]);
+  function stopRecording() {
+    window.clearTimeout(stopTimer.current)
+    recorder.current?.stop()
+  }
 
-  useEffect(() => {
-    if (!running) return;
-    let frame = 0;
-    const tick = (now: number) => {
-      if (startedAt.current == null) startedAt.current = now;
-      const elapsed = acc.current + (now - startedAt.current);
-      const remain = Math.max(0, TOTAL - elapsed);
-      if (bar.current) bar.current.style.transform = `scaleX(${remain / TOTAL})`;
-      const second = Math.ceil(remain / 1000);
-      setLeft((prev) => (Math.ceil(prev / 1000) === second ? prev : remain));
-      if (remain <= 0) {
-        setLeft(0);
-        setRunning(false);
-        setStatus("Time is up.");
-        buzz(24);
-        return;
+  async function dictate() {
+    if (mic === "recording") {
+      stopRecording()
+      return
+    }
+    if (!canDictate) {
+      const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
+      if (!Speech) {
+        toast.error("This browser can't dictate. Type the pitch.")
+        return
       }
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [running]);
-
-  useEffect(() => {
-    const el = pitchBox.current;
-    if (!el) return;
-    const check = () => {
-      const overflow = el.scrollHeight > el.clientHeight + 8;
-      const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
-      el.classList.toggle("more", overflow && !atEnd);
-    };
-    check();
-    el.addEventListener("scroll", check, { passive: true });
-    const observer = new ResizeObserver(check);
-    observer.observe(el);
-    return () => {
-      el.removeEventListener("scroll", check);
-      observer.disconnect();
-    };
-  }, [shown, phase]);
-
-  function spin() {
-    if (phase === "spin") return;
-    const next = randomSpin();
-    pending.current = next;
-    finished.current = false;
-    stops.current = 0;
-    setLanded(0);
-    setPhase("spin");
-    setSpinId((n) => n + 1);
-    setRunning(false);
-    setStatus("Spinning.");
-    buzz(12);
-  }
-
-  function toggleTimer() {
-    if (!pitch) return;
-    if (running) {
-      if (startedAt.current != null) acc.current += performance.now() - startedAt.current;
-      startedAt.current = null;
-      const remain = Math.max(0, TOTAL - acc.current);
-      setLeft(remain);
-      if (bar.current) bar.current.style.transform = `scaleX(${remain / TOTAL})`;
-      setRunning(false);
-      return;
+      const recognition = new Speech()
+      recognition.lang = "en-US"
+      recognition.onresult = (event) => {
+        const said = Array.from(event.results)
+          .map((result) => result[0]?.transcript ?? "")
+          .join(" ")
+        setPitch(said.slice(0, LIMITS.pitch))
+      }
+      recognition.onerror = () => setMic("error")
+      recognition.onend = () => setMic("success")
+      setMic("recording")
+      recognition.start()
+      return
     }
-    if (left <= 0) {
-      acc.current = 0;
-      setLeft(TOTAL);
-      if (bar.current) bar.current.style.transform = "scaleX(1)";
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const media = new MediaRecorder(stream)
+      chunks.current = []
+      media.ondataavailable = (event) => {
+        if (event.data.size) chunks.current.push(event.data)
+      }
+      media.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop())
+        setMic("processing")
+        const blob = new Blob(chunks.current, { type: media.mimeType || "audio/webm" })
+        const form = new FormData()
+        form.set("file", blob, "pitch.webm")
+        try {
+          const response = await fetch("/api/stt", { method: "POST", body: form })
+          if (!response.ok) throw new Error(await readError(response))
+          const data = (await response.json()) as { text?: string }
+          setPitch((data.text || "").slice(0, LIMITS.pitch))
+          setMic("success")
+        } catch (error) {
+          setMic("error")
+          toast.error(error instanceof Error ? error.message : "Transcription failed.")
+        }
+      }
+      recorder.current = media
+      media.start()
+      setMic("recording")
+      stopTimer.current = window.setTimeout(() => media.stop(), LIMITS.audioSeconds * 1000)
+    } catch {
+      setMic("error")
+      toast.error("The microphone is blocked. Type the pitch instead.")
     }
-    startedAt.current = null;
-    setRunning(true);
   }
 
-  async function copyPitch() {
-    if (!pitch) return;
-    const url = window.location.href;
-    const ok = await writeClipboard(`${shareText(pitch)}\n${url}`);
-    setCopied(ok ? "copy" : null);
-    setStatus(ok ? "Pitch copied." : "Copy failed. Select the pitch and copy it.");
-    window.clearTimeout(copyTimer.current);
-    copyTimer.current = window.setTimeout(() => setCopied(null), 1600);
+  async function askJudges(phase: "questions" | "scores", spoken: boolean) {
+    if (!idea) return
+    setBusy(true)
+    const prior: Line[] = []
+    const nextScores: Score[] = []
+    for (let judge = 0; judge < 3; judge += 1) {
+      setActive(judge)
+      setSpeaking(false)
+      setStage(phase === "questions" ? "questions" : "scores")
+      let text = ""
+      const response = await fetch("/api/jury", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phase,
+          judge,
+          name: idea.name,
+          tagline: idea.tagline,
+          pitch,
+          answer,
+          prior,
+        }),
+      })
+      if (!response.ok) {
+        toast.error(await readError(response))
+        setBusy(false)
+        setActive(null)
+        return
+      }
+      text = await streamText(response, (chunk) => {
+        const visible = phase === "scores" ? chunk.replace(/\n?SCORE:\s*\d{0,2}\s*$/, "") : chunk
+        setLines([...prior, { judge, text: visible }])
+      })
+      if (phase === "scores") {
+        const parsed = parseScore(text)
+        nextScores.push({ judge, ...parsed })
+        setScores([...nextScores])
+        text = parsed.verdict
+      }
+      prior.push({ judge, text })
+      setLines([...prior])
+      if (spoken) {
+        setSpeaking(true)
+        await speakJudge(text, judge)
+        setSpeaking(false)
+      }
+    }
+    setActive(null)
+    setBusy(false)
+    if (phase === "questions") setStage("answer")
+    else setStage("result")
   }
 
-  async function sharePitch() {
-    if (!pitch) return;
-    const url = window.location.href;
-    const data = { title: pitch.name, text: shareText(pitch), url };
+  const total = scores.reduce((sum, item) => sum + item.score, 0)
+  const funded = total >= 21
+
+  async function share() {
+    if (!idea) return
+    const url = window.location.href
+    const notes = scores.map((item) => `${JUDGES[item.judge].name}: ${item.score}/10 ${item.verdict}`).join("\n")
+    const text = `${idea.name} ${funded ? "was funded" : "was passed"} ${total}/30.\n${idea.tagline}\n${notes}`
     if (navigator.share) {
       try {
-        await navigator.share(data);
-        return;
+        await navigator.share({ title: idea.name, text, url })
+        return
       } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") return;
+        if (error instanceof Error && error.name === "AbortError") return
       }
     }
-    const ok = await writeClipboard(`${shareText(pitch)}\n${url}`);
-    setCopied(ok ? "share" : null);
-    setStatus(ok ? "Link copied." : "Copy failed. Select the pitch and copy it.");
-    window.clearTimeout(copyTimer.current);
-    copyTimer.current = window.setTimeout(() => setCopied(null), 1600);
+    await navigator.clipboard.writeText(`${text}\n${url}`)
+    toast.success("Link copied.")
   }
 
-  const timerLabel = running ? "Stop" : left <= 0 ? "Again" : left < TOTAL ? "Resume" : "Rehearse";
-  const machineClass = [
-    "machine",
-    phase === "idle" ? "idle" : "",
-    phase === "spin" ? "spinning" : "",
-    pitch?.jackpot && phase === "show" ? "jackpot" : "",
-  ].filter(Boolean).join(" ");
-
-  const pieces = Array.from({ length: 16 }, (_, i) => {
-    const spread = ((i * 47 + burst * 13) % 100) / 100;
-    return {
-      x: `${(spread - 0.5) * 260}px`,
-      y: `${120 + (i % 5) * 28}px`,
-      r: `${(i * 53) % 360}deg`,
-      d: `${(i % 7) * 28}ms`,
-      c: COLORS[i % COLORS.length],
-      w: `${7 + (i % 3) * 3}px`,
-      h: `${i % 2 === 0 ? 7 : 11}px`,
-    };
-  });
-
   return (
-    <main className={machineClass}>
-      <div className={burst ? "flash go" : "flash"} key={burst} />
-      {burst > 0 && !reduced && (
-        <div className="burst" key={`b${burst}`} aria-hidden="true">
-          {pieces.map((piece, i) => (
-            <i
-              key={i}
-              style={{
-                background: piece.c,
-                width: piece.w,
-                height: piece.h,
-                animationDelay: piece.d,
-                ["--x" as string]: piece.x,
-                ["--y" as string]: piece.y,
-                ["--r" as string]: piece.r,
-              }}
-            />
-          ))}
-        </div>
-      )}
-      <p className="sr" role="status">{status}</p>
-
-      <header className="marquee">
-        <h1>Pitch</h1>
-        <div className="lamps" aria-hidden="true">
-          {[0, 1, 2].map((i) => (
-            <span key={i} className={i < landed || (phase !== "spin" && phase !== "idle") ? "lamp on" : "lamp"} />
-          ))}
-        </div>
+    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-6 px-4 py-8">
+      <header className="flex flex-col gap-2">
+        <h1 className="font-heading text-4xl font-semibold tracking-tight">Pitch</h1>
+        <p className="text-muted-foreground text-sm">
+          Deal an absurd startup. Pitch it to three judges.
+        </p>
       </header>
 
-      <div className="bank">
-        <div className="windows" aria-hidden="true">
-          <Reel words={WHO_WORDS} index={indices.who} spinId={spinId} loops={4} duration={1250} reduced={reduced} spinning={phase === "spin"} onStop={onReelStop} />
-          <Reel words={WHAT_WORDS} index={indices.what} spinId={spinId} loops={6} duration={1750} reduced={reduced} spinning={phase === "spin"} onStop={onReelStop} />
-          <Reel words={TWIST_WORDS} index={indices.twist} spinId={spinId} loops={8} duration={2300} reduced={reduced} spinning={phase === "spin"} onStop={onReelStop} />
-          <div className="payline" />
+      {stage === "home" && (
+        <div className="flex flex-col gap-3">
+          <Button className="min-h-11" onClick={() => void deal()} disabled={dealing}>
+            {dealing ? "Dealing" : "Deal me an idea"}
+          </Button>
+          <Button className="min-h-11" variant="outline" onClick={useOwn}>
+            Type your own
+          </Button>
         </div>
-        <div className="captions">
-          <span>Who</span>
-          <span>What</span>
-          <span>Twist</span>
-        </div>
-      </div>
+      )}
 
-      <section className="ticket">
-        <div className="result" aria-live="polite" aria-atomic="true">
-        <div key={shown ? encodeSpin(shown) : "idle"} className={phase === "spin" ? "copy dim" : "copy in"}>
-          <div className="ticket-top">
-            <h2 className="name">{pitch ? pitch.name : "Pull the lever"}</h2>
-            <p className="sticker">{BATCH}</p>
-          </div>
-          <p className="tagline">
-            {pitch ? pitch.tagline : "A customer, a borrowed model, and one twist nobody requested."}
-          </p>
-          <div className="pitch" ref={pitchBox}>
-            <p>
-              {pitch
-                ? pitch.pitch
-                : "Spin the reels. The machine prints a name, a one-line pitch, and about seventy-five words you can read out loud before the half-minute runs out."}
-            </p>
-          </div>
-        </div>
-        </div>
+      {idea && stage !== "home" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{idea.name}</CardTitle>
+            <CardDescription>{idea.tagline}</CardDescription>
+          </CardHeader>
+          {stage === "idea" && (
+            <CardFooter className="gap-2">
+              <Button variant="outline" onClick={() => void deal()} disabled={dealing}>
+                Reshuffle
+              </Button>
+              <Button variant="ghost" onClick={() => setOwn(true)}>
+                Edit
+              </Button>
+            </CardFooter>
+          )}
+        </Card>
+      )}
 
-        <div className="meta">
-          <div className={pitch?.jackpot ? "stamp hot" : pitch ? "stamp" : "stamp waiting"} aria-label={pitch ? `Demo Day score ${pitch.score}, ${pitch.verdict}` : "Demo Day score, not yet spun"}>
-            <b>{pitch ? pitch.score : "–.–"}</b>
-            <span>{pitch ? pitch.verdict : "spin"}</span>
-          </div>
-          <div className="timer">
-            <div className="time-row">
-              <span className="time">{formatTime(left)}</span>
-              <button type="button" className="rehearse" onClick={toggleTimer} disabled={!pitch || phase === "spin"}>
-                {timerLabel}
-              </button>
-            </div>
-            <div className="track" aria-hidden="true">
-              <span ref={bar} />
-            </div>
-          </div>
-        </div>
-        <p className="fine">A toy. Not affiliated with Y Combinator.</p>
-      </section>
+      {stage === "idea" && own && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Your idea</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <Textarea
+              aria-label="Startup name"
+              value={draftName}
+              maxLength={LIMITS.name}
+              placeholder="Name"
+              onChange={(event) => setDraftName(event.target.value)}
+            />
+            <Textarea
+              aria-label="One-line tagline"
+              value={draftTagline}
+              maxLength={LIMITS.tagline}
+              placeholder="One-line tagline"
+              onChange={(event) => setDraftTagline(event.target.value)}
+            />
+          </CardContent>
+          <CardFooter>
+            <Button onClick={saveOwn}>Use this idea</Button>
+          </CardFooter>
+        </Card>
+      )}
 
-      <div className="dock">
-        <button type="button" className="dock-btn" onClick={copyPitch} disabled={!pitch || phase === "spin"}>
-          {copied === "copy" ? "Copied" : "Copy"}
-        </button>
-        <button type="button" className="dock-btn" onClick={sharePitch} disabled={!pitch || phase === "spin"}>
-          {copied === "share" ? "Copied" : "Share"}
-        </button>
-        <button
-          type="button"
-          className={phase === "idle" ? "spin hint" : phase === "spin" ? "spin pulled" : "spin"}
-          onClick={spin}
-          disabled={phase === "spin"}
-          aria-label={phase === "spin" ? "Reels are spinning" : "Spin the reels"}
-        >
-          <span className="cup">
-            <span className="ball">Spin</span>
-          </span>
-        </button>
-      </div>
+      {stage === "idea" && idea && !own && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Your pitch</CardTitle>
+            <CardDescription>Say it, then edit the transcript before you send it.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <Textarea
+              aria-label="Your pitch"
+              value={pitch}
+              maxLength={LIMITS.pitch}
+              placeholder="Thirty seconds. What is it, who wants it, why you."
+              onChange={(event) => setPitch(event.target.value)}
+            />
+            <VoiceButton
+              className="min-h-11 w-full"
+              state={mic}
+              label={mic === "recording" ? "Stop" : "Dictate"}
+              aria-label={mic === "recording" ? "Stop dictation" : "Dictate your pitch"}
+              onPress={() => void dictate()}
+            />
+            <ToggleGroup
+              type="single"
+              value={output}
+              onValueChange={(value) => {
+                if (value === "text" || value === "voice") setOutput(value)
+              }}
+              variant="outline"
+            >
+              <ToggleGroupItem value="text" className="min-h-11 flex-1">
+                Text
+              </ToggleGroupItem>
+              <ToggleGroupItem value="voice" className="min-h-11 flex-1">
+                Voice
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </CardContent>
+          <CardFooter>
+            <Button
+              className="min-h-11"
+              disabled={pitch.trim().length < 8 || busy}
+              onClick={() => {
+                primeAudio()
+                void askJudges("questions", output === "voice")
+              }}
+            >
+              Send to the jury
+            </Button>
+          </CardFooter>
+        </Card>
+      )}
+
+      {stage === "result" && (
+        <Card>
+          <CardHeader>
+            <Badge variant={funded ? "default" : "secondary"}>{funded ? "Funded" : "Passed"}</Badge>
+            <CardTitle>{total}/30</CardTitle>
+            <CardDescription>
+              {funded ? "The jury wrote a check." : "The jury passed on this one."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            {scores.map((item) => (
+              <p key={item.judge} className="text-sm">
+                {JUDGES[item.judge].name} · {item.score}/10
+                {item.verdict ? ` · ${item.verdict}` : ""}
+              </p>
+            ))}
+          </CardContent>
+          <CardFooter className="gap-2">
+            <Button className="min-h-11" onClick={() => void share()}>
+              Share
+            </Button>
+            <Button className="min-h-11" variant="outline" onClick={() => void deal()}>
+              Deal another
+            </Button>
+          </CardFooter>
+        </Card>
+      )}
+
+      {(stage === "questions" || stage === "answer" || stage === "scores" || (stage === "result" && lines.length > 0)) && (
+        <Card>
+          <CardHeader>
+            <CardTitle>The jury</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {!reduced && (
+              <Suspense fallback={null}>
+                <Orb
+                  className="mx-auto h-40 w-full"
+                  colors={["#171717", "#a3a3a3"]}
+                  agentState={speaking ? "talking" : busy ? "thinking" : null}
+                />
+              </Suspense>
+            )}
+            {speaking && <BarVisualizer state="speaking" demo barCount={12} className="h-10" />}
+            <Conversation className="h-auto max-h-80">
+              <ConversationContent>
+                {lines.length === 0 && <ConversationEmptyState title="The jury is listening." />}
+                {lines.map((line) => (
+                  <Message key={line.judge} from="assistant" className={active === line.judge ? "ring-ring rounded-lg ring-2" : undefined}>
+                    <MessageContent>
+                      <p className="text-sm font-medium">{JUDGES[line.judge].name}</p>
+                      <p>{line.text || "…"}</p>
+                    </MessageContent>
+                  </Message>
+                ))}
+              </ConversationContent>
+            </Conversation>
+            {active !== null && (
+              <p className="text-sm" aria-live="polite">
+                {JUDGES[active].name} is {speaking ? "speaking" : "thinking"}.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {stage === "answer" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Your answer</CardTitle>
+            <CardDescription>One reply for all three questions.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Textarea
+              aria-label="Your answer"
+              value={answer}
+              maxLength={LIMITS.answer}
+              onChange={(event) => setAnswer(event.target.value)}
+            />
+          </CardContent>
+          <CardFooter>
+            <Button
+              className="min-h-11"
+              disabled={answer.trim().length < 2 || busy}
+              onClick={() => {
+                primeAudio()
+                void askJudges("scores", output === "voice")
+              }}
+            >
+              Hear the scores
+            </Button>
+          </CardFooter>
+        </Card>
+      )}
+
     </main>
-  );
+  )
+}
+
+declare global {
+  interface Window {
+    SpeechRecognition?: new () => BrowserSpeech
+    webkitSpeechRecognition?: new () => BrowserSpeech
+  }
+}
+
+type BrowserSpeech = {
+  lang: string
+  start: () => void
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null
+  onerror: (() => void) | null
+  onend: (() => void) | null
 }
